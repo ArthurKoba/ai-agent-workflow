@@ -40,8 +40,19 @@ over analogies to another version or platform.
    just individually selected functions. Record total/success/failed/unsupported
    per program, the exact failure, and a project-linked index of generated
    C-like pseudocode. Do not claim full conversion with unprocessed functions.
-   Native tracing/refactoring starts from this complete high-level baseline.
-4. **Work on analyzer-generated pseudocode.** Generated C-like output is the
+4. **Link executable modules before deep semantic recovery.** For multi-program
+   or dynamically loaded targets, inventory imports/exports, call relationships,
+   callbacks, dispatch tables and data handoffs using bounded repeatable
+   analysis. Verify program identity, address spaces, loader mapping and ABI;
+   matching names alone do not prove a link. Distinguish a discovered target,
+   indexed reference, registered external module and saved/read-back link.
+   Preserve correct existing references, materialize only evidenced links in
+   recoverable batches, and investigate remaining edges as UNKNOWN or LIKELY.
+   Across different execution domains, verify actual handoff contracts instead
+   of assuming direct calls. Reuse verified results and repeat only affected
+   checks after proven corrections. Single self-contained targets may record
+   this stage as not applicable.
+5. **Work on analyzer-generated pseudocode.** Generated C-like output is the
    primary representation: recover names, prototypes, types, structures and
    fields in the canonical analysis database; regenerate affected C after
    repairs and save/read back. **Do not hand-write, invent or maintain your
@@ -49,12 +60,12 @@ over analogies to another version or platform.
    analyzer pass. A separately authored model is allowed only for a documented,
    narrow unsupported/ambiguous construct and must be labeled as a model,
    never recovered source or a second authoritative codebase.
-5. **Use low-level evidence only when necessary.** Decompilers can misread an
+6. **Use low-level evidence only when necessary.** Decompilers can misread an
    ABI, width, indirect call, branch, register or side effect. Inspect bounded
    instructions/registers/IR/bytes for that specific uncertainty, repair
    metadata and return to regenerated pseudocode. Continuous assembly/hex-first
    analysis is not the default while high-level output is available.
-6. **Use the right representation.** Inspect ACPI AML as decompiled ASL;
+7. **Use the right representation.** Inspect ACPI AML as decompiled ASL;
    use an appropriate high-level decoder for other bytecode/packet formats.
    Do not force data-only regions into native C or claim missing support was
    successfully decompiled.
