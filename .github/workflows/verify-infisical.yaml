@@ -1,0 +1,21 @@
+name: Verify Infisical preset
+on:
+  pull_request:
+    paths:
+      - 'examples/services/infisical/**'
+      - '.github/workflows/verify-infisical.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'examples/services/infisical/**'
+      - '.github/workflows/verify-infisical.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n examples/services/infisical/verify.sh
+      - run: bash examples/services/infisical/verify.sh

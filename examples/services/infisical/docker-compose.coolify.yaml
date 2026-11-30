@@ -1,10 +1,9 @@
-# Coolify Git-backed Compose entrypoint. Generic base remains independently valid.
+# Coolify entrypoint. Repeat operator inputs for parser discovery.
 services:
   postgres:
     extends:
       file: ./docker-compose.yaml
       service: postgres
-    # Repeat interpolation for Coolify's variable discovery on inherited services.
     environment:
       POSTGRES_USER: ${POSTGRES_USERNAME:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
@@ -22,16 +21,22 @@ services:
       file: ./docker-compose.yaml
       service: infisical
     environment:
-      NODE_ENV: production
+      # One canonical HTTPS origin: bind SITE_URL to the generated URL in
+      # Resource ENV; the generic base requires SITE_URL before extends merge.
+      SERVICE_URL_INFISICAL_8080: /
       SITE_URL: ${SITE_URL:?}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:?}
+      INSTANCE_SETUP_TOKEN: ${INSTANCE_SETUP_TOKEN:?}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
       AUTH_SECRET: ${AUTH_SECRET:?}
       DB_CONNECTION_URI: postgresql://${POSTGRES_USERNAME:-postgres}:${POSTGRES_PASSWORD:?}@database:5432/${POSTGRES_DATABASE:-postgres}
       REDIS_URL: redis://default:${VALKEY_PASSWORD:?}@valkey:6379/0
-      # Route only the Infisical UI/API; do not expose PostgreSQL or Valkey.
-      SERVICE_FQDN_INFISICAL_8080: /
 
-# Compose 'extends' does not import top-level volume declarations.
 volumes:
   postgres-data:
   valkey-data:
+
+networks:
+  default: {}
+  data:
+    internal: true
