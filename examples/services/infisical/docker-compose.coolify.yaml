@@ -26,6 +26,8 @@ services:
       SERVICE_URL_INFISICAL_8080: /
       SITE_URL: ${SITE_URL:?}
       TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:?}
+      # Coolify owns this resource-local first-admin code.
+      INSTANCE_SETUP_TOKEN: ${SERVICE_HEX_32_SETUPTOKEN}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
       AUTH_SECRET: ${AUTH_SECRET:?}
       DB_CONNECTION_URI: postgresql://${POSTGRES_USERNAME:-postgres}:${POSTGRES_PASSWORD:?}@database:5432/${POSTGRES_DATABASE:-postgres}
