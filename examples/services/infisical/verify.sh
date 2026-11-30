@@ -19,13 +19,22 @@ ENV
 for profile in docker-compose.yaml docker-compose.coolify.yaml; do
   docker compose --env-file "$WORK/fixture.env" -f "$ROOT/$profile" config --format json > "$WORK/$profile.json"
 done
-for key in SITE_URL TRUSTED_PROXY_CIDRS INSTANCE_SETUP_TOKEN ENCRYPTION_KEY AUTH_SECRET POSTGRES_PASSWORD VALKEY_PASSWORD; do
+for key in SITE_URL TRUSTED_PROXY_CIDRS ENCRYPTION_KEY AUTH_SECRET POSTGRES_PASSWORD VALKEY_PASSWORD; do
   grep -v "^$key=" "$WORK/fixture.env" > "$WORK/missing.env"
   for profile in docker-compose.yaml docker-compose.coolify.yaml; do
     if docker compose --env-file "$WORK/missing.env" -f "$ROOT/$profile" config --quiet >/dev/null 2>&1; then
       printf 'FAIL: %s accepted missing %s\n' "$profile" "$key" >&2
       exit 1
     fi
+  done
+done
+# The token protects an uninitialized public instance but is not a steady-state input.
+grep -v '^INSTANCE_SETUP_TOKEN=' "$WORK/fixture.env" > "$WORK/no-setup-token.env"
+cp "$WORK/no-setup-token.env" "$WORK/empty-setup-token.env"
+printf 'INSTANCE_SETUP_TOKEN=\n' >> "$WORK/empty-setup-token.env"
+for profile in docker-compose.yaml docker-compose.coolify.yaml; do
+  for state in no empty; do
+    docker compose --env-file "$WORK/$state-setup-token.env" -f "$ROOT/$profile" config --format json > "$WORK/$profile.$state-token.json"
   done
 done
 python3 - "$WORK" <<'PY'
@@ -58,6 +67,12 @@ assert {n: v["condition"] for n,v in s["infisical"]["depends_on"].items()} == {
 e=s["infisical"]["environment"]
 assert e["SITE_URL"] == "https://secrets.example.invalid"
 assert e["INSTANCE_SETUP_TOKEN"] == "synthetic-fixture-token"
+for profile in ("docker-compose.yaml", "docker-compose.coolify.yaml"):
+    with_token = json.loads((w / f"{profile}.json").read_text())
+    with_token["services"]["infisical"]["environment"]["INSTANCE_SETUP_TOKEN"] = ""
+    for state in ("no", "empty"):
+        without_token = json.loads((w / f"{profile}.{state}-token.json").read_text())
+        assert without_token == with_token, (profile, state)
 assert e["DB_CONNECTION_URI"] == "postgresql://postgres:canary-postgres@database:5432/postgres"
 assert e["REDIS_URL"] == "redis://default:canary-valkey@valkey:6379/0"
 assert e["TRUSTED_PROXY_CIDRS"] == "127.0.0.1/32"
@@ -67,5 +82,5 @@ assert "sha256sum" in " ".join(s["valkey"]["command"])
 assert "REDISCLI_AUTH=" in " ".join(s["valkey"]["healthcheck"]["test"])
 assert "canary-valkey" not in " ".join(s["valkey"]["command"])
 assert "api/status" in " ".join(s["infisical"]["healthcheck"]["test"])
-print("PASS: Compose parity, seven required inputs, one route, network isolation, authenticated checks, image digests")
+print("PASS: Compose parity, six required inputs, optional setup token, one route, network isolation, authenticated checks, image digests")
 PY
