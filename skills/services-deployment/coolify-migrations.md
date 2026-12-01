@@ -31,7 +31,7 @@ Observed consequences on Coolify 4.3.23:
 - a successful reparse does not prove stale state was removed;
 - a disposable **diagnostic** resource can distinguish fresh-parser behavior from stale state, but never recreate a real existing application merely to diagnose a domain/ENV mismatch; inspect and preserve its domains, variables, live credentials, volumes and rollout history first.
 
-During migration or refactors, compare current Git requirements with the actual resource variable/storage/domain inventory and remove only entries proven obsolete. Do not delete unknown state merely because it is absent from the latest Compose.
+During migration or refactors, compare current Git requirements with the actual resource variable/storage/domain inventory and remove only entries proven obsolete. Do not delete unknown state merely because it is absent from the latest Compose. Distinguish an upstream container ENV destination from the input reference supplying its value. A stale record with the destination name is not necessarily a consumed input, but verify raw/effective Compose, inheritance, passthrough, other references, resource injection and the actual consumer before deletion. A conservative deletion rejection is not permission to bypass its guard.
 
 When a parser-managed feature is introduced after a resource already exists, a reparse can materialize the variable/storage record without reproducing the same initialization path as a brand-new resource. If generated state looks impossible or internally inconsistent, recreate a disposable resource from the same Git revision before changing the manifest again. Fresh-resource reproduction distinguishes parser-state drift from source defects.
 

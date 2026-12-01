@@ -28,7 +28,7 @@ A deployment-specific `.env.example` lists minimal approved operator inputs. Do 
 Never expose a toggle to bypass core behavior or mandatory auth/service identity. Deploy secure runtime or do not deploy. Absent trust material fails closed. Infer first-admin setup from durable state, not `ENABLE_PREVIEW` or `PRINT_BOOTSTRAP_SECRET`. Show initial codes only via approved restricted channel until setup, not recoverable general logs. Genuine independent supported features may have explicitly owned switches.
 
 ### Secret visibility
-- Secret **values** live in protected Shared/secret-provider scope, not in Git/images/samples/pasted ENV. Preserve Project secret access boundaries against agents editing Application ENV; do not relocate secrets into agent-readable scope.
+- Secret **values** live in protected Shared/secret-provider scope, not in Git/images/samples/pasted ENV. The narrow exception for resource-local initialization codes is owned by [Coolify secrets](coolify-secrets.md). Preserve Project secret access boundaries against agents editing Application ENV; do not relocate secrets into agent-readable scope.
 - Resource ENV can carry references but resolved process ENV may be plaintext. Do not grant agents process/shell-env, raw logs, reveal controls or value APIs because they can edit ENV. Verify RBAC, not UI masks.
 - Select Team/Project/Environment/Server shared scope by consumer and visibility, without implicit inheritance or duplicate values. Rotating, renaming or removing cryptographic material is a migration preserving encrypted data, token verification and replay guarantees; do not substitute plaintext storage.
 

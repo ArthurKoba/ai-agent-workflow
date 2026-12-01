@@ -94,4 +94,4 @@ Never commit:
 - private keys;
 - webhook secrets;
 - runner registration secrets;
-- generated credentials.
+- generated credential **values** (approved generator references follow [Coolify secrets](coolify-secrets.md)).

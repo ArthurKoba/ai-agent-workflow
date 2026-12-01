@@ -12,7 +12,8 @@ Classify every configurable value before writing the manifest.
 
 | Kind | Compose treatment | Coolify treatment |
 | --- | --- | --- |
-| secret/credential/private key/token | reference only | protected shared-variable scope selected by ownership and access policy |
+| persistent secret/credential/key/token | reference only | protected shared/secret-provider scope |
+| bootstrap code | native generator reference | [exception](coolify-secrets.md) |
 | mutable external address, bind IP, remote endpoint, externally meaningful listen port | required: `${VAR:?}` | resource variable, intentionally empty until set |
 | safe portable default such as timezone or non-sensitive DNS | optional: `${VAR:-default}` | generated resource variable may keep default |
 | internal service-to-service host/port | literal service DNS + container port | do not externalize unless a real consumer needs it |

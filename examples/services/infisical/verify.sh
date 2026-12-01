@@ -10,7 +10,7 @@ cat > "$WORK/fixture.env" <<'ENV'
 SERVICE_URL_INFISICAL=https://secrets.example.invalid
 SITE_URL=${SERVICE_URL_INFISICAL}
 TRUSTED_PROXY_CIDRS=127.0.0.1/32
-INSTANCE_SETUP_TOKEN=synthetic-standalone-code
+INSTANCE_SETUP_TOKEN=synthetic-obsolete-input
 SERVICE_HEX_32_SETUPTOKEN=0123456789abcdef0123456789abcdef
 ENCRYPTION_KEY=00000000000000000000000000000000
 AUTH_SECRET=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
@@ -29,7 +29,7 @@ for key in SITE_URL TRUSTED_PROXY_CIDRS ENCRYPTION_KEY AUTH_SECRET POSTGRES_PASS
     fi
   done
 done
-# Standalone token is optional; Coolify uses its generated resource-local value.
+# The base never consumes the obsolete external key; Coolify uses the native generated value.
 grep -v '^INSTANCE_SETUP_TOKEN=' "$WORK/fixture.env" > "$WORK/no-setup-token.env"
 cp "$WORK/no-setup-token.env" "$WORK/empty-setup-token.env"
 printf 'INSTANCE_SETUP_TOKEN=\n' >> "$WORK/empty-setup-token.env"
@@ -49,7 +49,8 @@ b = json.loads((w / "docker-compose.coolify.yaml.json").read_text())
 assert b["services"]["infisical"]["environment"].pop("SERVICE_URL_INFISICAL_8080") == "/"
 assert b["services"]["infisical"]["environment"]["INSTANCE_SETUP_TOKEN"] == "0123456789abcdef0123456789abcdef"
 assert "SERVICE_HEX_32_SETUPTOKEN" not in b["services"]["infisical"]["environment"]
-b["services"]["infisical"]["environment"]["INSTANCE_SETUP_TOKEN"] = "synthetic-standalone-code"
+assert "INSTANCE_SETUP_TOKEN" not in a["services"]["infisical"]["environment"]
+b["services"]["infisical"]["environment"].pop("INSTANCE_SETUP_TOKEN")
 for k in ("services", "networks", "volumes"):
     assert a[k] == b[k], k
 s = a["services"]
@@ -70,14 +71,12 @@ assert {n: v["condition"] for n,v in s["infisical"]["depends_on"].items()} == {
     "postgres": "service_healthy", "valkey": "service_healthy"}
 e=s["infisical"]["environment"]
 assert e["SITE_URL"] == "https://secrets.example.invalid"
-assert e["INSTANCE_SETUP_TOKEN"] == "synthetic-standalone-code"
+assert "INSTANCE_SETUP_TOKEN" not in e
 assert not s["infisical"].get("command") and not s["infisical"].get("entrypoint")
 assert not s["infisical"].get("ipc") and not s["infisical"].get("tmpfs")
 assert s["infisical"]["healthcheck"]["test"] == ["CMD", "curl", "-fsS", "--max-time", "5", "http://127.0.0.1:8080/api/status"]
 for profile in ("docker-compose.yaml", "docker-compose.coolify.yaml"):
     with_token = json.loads((w / f"{profile}.json").read_text())
-    if profile == "docker-compose.yaml":
-        with_token["services"]["infisical"]["environment"]["INSTANCE_SETUP_TOKEN"] = ""
     for state in ("no", "empty"):
         without_token = json.loads((w / f"{profile}.{state}-token.json").read_text())
         assert without_token == with_token, (profile, state)

@@ -39,7 +39,7 @@ This is **illustrative, not a standalone manifest**. Replace placeholders only u
 
 1. Discover authoritative schema and provisioning mechanism. Never improvise a SQL script or a default administrator password simply because bootstrap is needed. One-off roles/admin/service accounts belong to the **specific application** and its setup procedure, not the universal ENV glossary.
 2. Establish **idempotency**: re-running migration/create-if-absent operations is safe or rejected with a clear state diagnostic. Decide whether this job runs on first install, every update, after schema changes or under explicit operator action. A job that exited successfully once is not automatically re-executed on a new deployment.
-3. Protect secrets: pass runtime references only, not secrets pasted in image layers, init scripts, logs, `content:` File Mounts or shell history. Provision operators/users by an authorized setup mechanism.
+3. Protect secrets: pass runtime references only, not secrets pasted in image layers, init scripts, logs, `content:` File Mounts or shell history. Provision operators/users by an authorized setup mechanism. Prefer supported native resource-local generation for disposable initialization codes under [Coolify secrets](coolify-secrets.md), not a custom generator.
 4. Distinguish dependency health (`pg_isready` can mean accepting connections) from readiness for this application's schema. Backend starts **only after successful required bootstrap**; temporary failure must not silently start an incompatible backend.
 5. Capture failure/retry state and rollback. Schema changes can be forward-only; an older Git revision or image may **not** roll back data. Back up and test compatibility before touching live state.
 

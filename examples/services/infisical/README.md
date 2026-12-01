@@ -29,11 +29,11 @@ Use a narrow trusted proxy allowlist derived from the actual deployment network,
 
 ## First-admin setup
 
-Infisical v0.167.17 supports an optional `INSTANCE_SETUP_TOKEN` of 6–32 characters. For the standalone profile the owner can supply that token or restrict ingress until setup is complete. For Coolify the adapter maps the upstream key to `${SERVICE_HEX_32_SETUPTOKEN}`. Coolify 4.7.10 generates 16 random bytes as a 32-character hexadecimal string in the Application's own Environment Variables and reuses the saved value on redeploy. The identifier is a single token (`SETUPTOKEN`). No custom entrypoint, temporary file, additional service or Shared Variable is needed.
+Infisical v0.167.17 supports an optional `INSTANCE_SETUP_TOKEN` of 6–32 characters. The standalone base has no setup-token input and publishes no host ports; keep first-admin ingress restricted until initialization, or supply an explicit temporary token through an operator-owned standalone override. Only the Coolify adapter maps the upstream key to `${SERVICE_HEX_32_SETUPTOKEN}`. Coolify 4.7.10 generates 16 random bytes as a 32-character hexadecimal string in the Application's own Environment Variables and reuses the saved value on redeploy. The identifier is a single token (`SETUPTOKEN`). Set its generated Resource ENV flags to Runtime=true / Buildtime=false. No custom entrypoint, temporary file, additional service or Shared Variable is needed.
 
 The owner obtains the generated value from the Application Environment Variables in their own private UI, then enters it in the first-admin signup form. Never disclose it through agent output or logs. Infisical ignores the token after initialization. Coolify does not automatically delete generated variables after signup. Once first-admin setup is accepted, a deliberate follow-up can remove the Compose mapping and then retire the generated variable; for an empty-state recovery, restore the gate or restrict ingress before exposure. Do not expose a publicly accessible, uninitialized instance without setup protection.
 
-For upgrades from the previous preset, the old external `INSTANCE_SETUP_TOKEN` Resource ENV / Shared source are obsolete. Confirm the native mapping is actually used, check reverse dependencies, and retire only those stale entries. Preserve the four persistent secret references.
+For upgrades from the previous preset, the old external `INSTANCE_SETUP_TOKEN` Resource ENV / Shared source are obsolete. Confirm the native mapping is actually used, check reverse dependencies, and retire only those stale entries via supported administrative operations. If deletion is conservatively rejected because the upstream destination still exists, retain the stale record until safe retirement or a separately tested correction to dependency analysis. Preserve the four persistent secret references.
 
 ## Runtime contract
 
@@ -45,7 +45,7 @@ For upgrades from the previous preset, the old external `INSTANCE_SETUP_TOKEN` R
 
 ## Validation and recovery
 
-Run `bash verify.sh` with Docker Compose using synthetic values. It checks both profiles, six required inputs, native generated-token mapping overriding any standalone token, parity, route, topology, image pins and checks. This is not a native parser or runtime test.
+Run `bash verify.sh` with Docker Compose using synthetic values. It checks both profiles, six required inputs, native generated-token mapping independent of the obsolete external input, parity, route, topology, image pins and checks. This is not a native parser or runtime test.
 
 Qualification on Docker Compose 5.7.0 (synthetic isolated stack): the pinned PostgreSQL/Valkey/Infisical images started; all three healthchecks passed. The cache uses the image-supported `REDISCLI_AUTH` variable in its probe, and the ACL was verified owner-only with authentication required. Force-recreation of the three services using the same two volumes returned all services healthy; the database schema remained populated and `/api/status` returned HTTP 200. Initial-admin API protection, secret CRUD, Universal Auth, native Coolify parsing and backup/restore remain acceptance gates.
 
