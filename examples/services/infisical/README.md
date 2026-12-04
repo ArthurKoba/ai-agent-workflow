@@ -8,13 +8,13 @@ Upstream [Docker Compose guide](https://infisical.com/docs/self-hosting/deployme
 
 Copy the reviewed example into the owning repository, record the source revision, and use that copy. For Coolify configure Base Directory to the copied directory, Compose Location `/docker-compose.coolify.yaml`, and Watch Paths to that directory. Use one HTTPS route on `infisical:8080`; `SERVICE_URL_INFISICAL_8080: /` is the only magic route. Do not manually fill generated URL/FQDN values. Keep automatic deployment off until prerequisites and the fresh parser have been accepted.
 
-`SITE_URL` is required in the platform-neutral base. Docker Compose expands the required variables of the base before merging an extends override. In Coolify set the Resource ENV `SITE_URL` to a nonliteral reference to the canonical generated `SERVICE_URL_INFISICAL` (for example `$SERVICE_URL_INFISICAL`), not a second independently operated domain. Validate that the exact deployed Coolify parser and dotenv writer resolve it to the external HTTPS origin without the internal port. If this binding is unsupported, use an explicit origin only after agreeing that fallback. Generic deployments provide SITE_URL directly.
+The Coolify adapter maps Infisical's `SITE_URL` directly to the generated `${SERVICE_URL_INFISICAL}` (the unsuffixed canonical HTTPS origin). No separately operated or Required `SITE_URL` Resource ENV is needed. The route declaration targets the internal port 8080. Docker Compose expands required inputs before merging extends, so the common base deliberately has no public-origin input. For standalone ingress, the owner must explicitly set the correct absolute `SITE_URL` in a standalone Compose override before exposing the service. Validate the exact Coolify parser, a fresh resource and the resolved origin without the internal port. Retire a stale manually configured SITE_URL record only through supported administrative operations after verifying dependencies; its presence does not alter the direct mapping.
 
 ## Inputs and ownership
 
 | Resource key | Required / default | Owner |
 | --- | --- | --- |
-| SITE_URL | required absolute origin | standalone operator or derived Coolify URL |
+| SITE_URL (container only in Coolify) | derived from SERVICE_URL_INFISICAL; standalone ingress override | deployment owner |
 | TRUSTED_PROXY_CIDRS | required exact proxy sources | deployment network owner |
 | POSTGRES_USERNAME | postgres | dedicated database |
 | POSTGRES_DATABASE | postgres | dedicated database |
@@ -45,11 +45,11 @@ For upgrades from the previous preset, the old external `INSTANCE_SETUP_TOKEN` R
 
 ## Validation and recovery
 
-Run `bash verify.sh` with Docker Compose using synthetic values. It checks both profiles, six required inputs, native generated-token mapping independent of the obsolete external input, parity, route, topology, image pins and checks. This is not a native parser or runtime test.
+Run `bash verify.sh` with Docker Compose using synthetic values. It checks both profiles, five required inputs, direct generated-origin and bootstrap mapping independent of obsolete SITE_URL and INSTANCE_SETUP_TOKEN inputs, parity, route, topology, image pins and checks. This is not a native parser or runtime test.
 
 Qualification on Docker Compose 5.7.0 (synthetic isolated stack): the pinned PostgreSQL/Valkey/Infisical images started; all three healthchecks passed. The cache uses the image-supported `REDISCLI_AUTH` variable in its probe, and the ACL was verified owner-only with authentication required. Force-recreation of the three services using the same two volumes returned all services healthy; the database schema remained populated and `/api/status` returned HTTP 200. Initial-admin API protection, secret CRUD, Universal Auth, native Coolify parsing and backup/restore remain acceptance gates.
 
-Before deployment acceptance: inspect a fresh Coolify resource and its effective Compose (all three services, network isolation, two volumes, six required keys, two defaults, one resource-local generated bootstrap value, one route, runtime-only credentials and the actual SITE_URL). Check dependency startup, real authentication, Valkey AOF and ownership, Infisical status, initial-admin protection, secret creation/read, Universal Auth and least privilege. Verify restart/redeploy, TLS route and provider error handling using synthetic data before connecting any consumers.
+Before deployment acceptance: inspect a fresh Coolify resource and its effective Compose (all three services, network isolation, two volumes, five required inputs, two defaults, one resource-local generated bootstrap value, one route, runtime-only credentials and the directly derived SITE_URL, with no separate SITE_URL Resource ENV on a fresh resource). Check dependency startup, real authentication, Valkey AOF and ownership, Infisical status, initial-admin protection, secret creation/read, Universal Auth and least privilege. Verify restart/redeploy, TLS route and provider error handling using synthetic data before connecting any consumers.
 
 Restore requires the PostgreSQL backup **and** the original encryption and auth material. Store recovery material and backup credentials independently of Infisical. Record physical volume identity; test restore with a synthetic secret. Do not migrate existing live consumers before this acceptance. Schema migrations can be forward-only; a Git rollback alone is not data recovery.
 

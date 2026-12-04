@@ -21,10 +21,9 @@ services:
       file: ./docker-compose.yaml
       service: infisical
     environment:
-      # One canonical HTTPS origin: bind SITE_URL to the generated URL in
-      # Resource ENV; the generic base requires SITE_URL before extends merge.
+      # One Coolify-managed route; consume its canonical URL without the internal port.
       SERVICE_URL_INFISICAL_8080: /
-      SITE_URL: ${SITE_URL:?}
+      SITE_URL: ${SERVICE_URL_INFISICAL}
       TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:?}
       # Coolify owns this resource-local first-admin code.
       INSTANCE_SETUP_TOKEN: ${SERVICE_HEX_32_SETUPTOKEN}
